@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>폰 유지 관리 - 요금제/부가서비스/약정 D-Day</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth modal animation */
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- App Container (Mobile-first centered card layout on desktop) -->
+  <div class="max-w-lg mx-auto min-h-screen bg-slate-50 dark:bg-slate-900 shadow-2xl shadow-slate-300/40 dark:shadow-none flex flex-col relative pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-slate-50/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-500/30">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight leading-tight">폰 유지 관리</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium" id="todayDateText"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Date Calculator Quick Button -->
+        <button onclick="openCalcModal()" title="날짜 계산기" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-700 hover:text-indigo-600 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" title="다크모드 전환" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+        <!-- Settings / Reset Menu -->
+        <button onclick="openSettingsModal()" title="데이터 관리" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- Dashboard Summary Card -->
+      <section class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-blue-600 text-white p-5 shadow-lg shadow-indigo-500/25">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <p class="text-xs font-medium text-indigo-100/90">이번 달 유지 관리 현황</p>
+            <h2 class="text-xl font-bold mt-0.5 flex items-center gap-2">
+              <span id="summaryActionCount">0건</span>
+              <span class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">해지/변경 가능</span>
+            </h2>
+          </div>
+          <div id="summarySoonBadge" class="hidden text-xs font-bold bg-amber-400 text-amber-950 px-2.5 py-1 rounded-full shadow-sm">
+            D-7 이내 0건
+          </div>
+        </div>
+
+        <!-- Monthly Cost Comparison -->
+        <div class="bg-white/12 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
+          <div class="grid grid-cols-2 gap-3 divide-x divide-white/20">
+            <div>
+              <p class="text-[11px] text-indigo-100 font-medium">현재 월 요금 합계</p>
+              <p class="text-lg font-extrabold tracking-tight mt-0.5" id="currentTotalFee">0원</p>
+            </div>
+            <div class="pl-3">
+              <p class="text-[11px] text-indigo-100 font-medium">유지 종료 후 예상</p>
+              <p class="text-lg font-extrabold tracking-tight mt-0.5 text-emerald-300" id="afterTotalFee">0원</p>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="text-indigo-100">변경·해지 완료 시 월 절감액</span>
+            <span class="font-bold text-emerald-300" id="savingTotalFee">-0원</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Tabs -->
+      <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterTabs">
+        <button data-filter="all" onclick="setFilter('all')" class="filter-tab shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition">전체</button>
+        <button data-filter="actionable" onclick="setFilter('actionable')" class="filter-tab shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition">변경·해지 가능</button>
+        <button data-filter="soon" onclick="setFilter('soon')" class="filter-tab shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition">곧 마감 (D-7)</button>
+        <button data-filter="done" onclick="setFilter('done')" class="filter-tab shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition">완료</button>
+      </section>
+
+      <!-- Device Lines List -->
+      <section id="devicesContainer" class="space-y-4">
+        <!-- Rendered by JS -->
+      </section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-14 text-center">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center mb-3 text-slate-400">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">표시할 회선이 없습니다</p>
+        <p class="text-xs text-slate-400 mt-1">아래 + 버튼을 눌러 새 회선을 추가해보세요.</p>
+      </div>
+
+    </main>
+
+    <!-- Floating Action Button (Add Line) -->
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-lg px-4 pointer-events-none z-20 flex justify-end">
+      <button onclick="openDeviceModal()" class="pointer-events-auto flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm px-5 py-3.5 rounded-full shadow-xl shadow-indigo-600/35 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        회선 추가
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Add / Edit Device Modal -->
+  <div id="deviceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold" id="deviceModalTitle">새 회선 등록</h3>
+        <button onclick="closeModal('deviceModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="deviceForm" onsubmit="saveDevice(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="editDeviceId" />
+
+        <!-- Basic Info -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">기기명 (별칭) *</label>
+            <input type="text" id="devName" required placeholder="예: 아이폰 16 Pro (메인)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">통신사 *</label>
+            <select id="devCarrier" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="SKT">SKT</option>
+              <option value="KT">KT</option>
+              <option value="LGU+">LGU+</option>
+              <option value="알뜰폰">알뜰폰 (MVNO)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">개통일 *</label>
+            <input type="date" id="devOpenDate" required onchange="recalcPlanDateFromDays()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">메모</label>
+            <input type="text" id="devMemo" placeholder="예: 성지 현완, 가족결합" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Plan Section -->
+        <div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-3">
+          <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300">요금제 유지 정보</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">현재 요금제명</label>
+              <input type="text" id="planCurrentName" placeholder="예: 5GX 프라임" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">현재 월 요금 (원)</label>
+              <input type="number" id="planCurrentFee" min="0" step="100" placeholder="89000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-slate-600 dark:text-slate-300">요금제 변경 가능일</label>
+              <div class="flex gap-1">
+                <button type="button" onclick="applyQuickDateToPlan(93)" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">+93일</button>
+                <button type="button" onclick="applyQuickDateToPlan(185)" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">+185일</button>
+                <button type="button" onclick="applyQuickMPlusToPlan(3)" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">M+3</button>
+                <button type="button" onclick="applyQuickMPlusToPlan(6)" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">M+6</button>
+              </div>
+            </div>
+            <input type="date" id="planDueDate" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">변경 목표 요금제</label>
+              <input type="text" id="planTargetName" placeholder="예: 베이직" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">목표 월 요금 (원)</label>
+              <input type="number" id="planTargetFee" min="0" step="100" placeholder="49000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Contract Section -->
+        <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
+          <p class="text-xs font-bold text-slate-700 dark:text-slate-200">약정 / 회선 유지 정보</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">유형</label>
+              <select id="contractType" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="공시지원금 24개월">공시지원금 24개월</option>
+                <option value="선택약정 12개월">선택약정 12개월</option>
+                <option value="선택약정 24개월">선택약정 24개월</option>
+                <option value="번호이동 중립 3개월">번호이동 중립 3개월</option>
+                <option value="자급제 / 무약정">자급제 / 무약정</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">만료일</label>
+              <input type="date" id="contractDueDate" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('deviceModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-500/25">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add Addon Modal -->
+  <div id="addonModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">부가서비스 추가</h3>
+        <button onclick="closeModal('addonModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addonForm" onsubmit="saveAddon(event)" class="p-5 space-y-4">
+        <input type="hidden" id="addonDeviceId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">부가서비스명 *</label>
+          <input type="text" id="addonName" required placeholder="예: 우주패스 올, V컬러링, 휴대폰보험" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">월 요금 (원) *</label>
+            <input type="number" id="addonFee" required min="0" step="100" placeholder="9900" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">해지 가능일 *</label>
+            <input type="date" id="addonDueDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="applyQuickDateToAddon(30)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">개통일 +30일</button>
+          <button type="button" onclick="applyQuickDateToAddon(93)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">개통일 +93일</button>
+          <button type="button" onclick="applyQuickMPlusToAddon(2)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">M+2 (익익월 1일)</button>
+          <button type="button" onclick="applyQuickMPlusToAddon(3)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">M+3 (익익익월 1일)</button>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('addonModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Date Calculator Modal -->
+  <div id="calcModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">개통일 기준 날짜 계산기</h3>
+        <button onclick="closeModal('calcModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">기준일 (개통일)</label>
+          <input type="date" id="calcBaseDate" onchange="updateCalculator()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="space-y-2" id="calcResults">
+          <!-- Rendered by JS -->
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          * M+1은 개통월 기준 익월 1일, M+3은 익익익월 1일로 계산됩니다. 통신사마다 초일 산입 여부가 다를 수 있으니 하루 정도 여유를 두는 것을 권장합니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Settings / Data Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">데이터 관리</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">모든 데이터는 현재 브라우저(localStorage)에 안전하게 자동 저장됩니다.</p>
+        <button onclick="resetToSampleData()" class="w-full py-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200/70 dark:border-indigo-800 hover:bg-indigo-100 transition">
+          샘플 데이터로 초기화
+        </button>
+        <button onclick="clearAllData()" class="w-full py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold text-sm border border-rose-200/70 dark:border-rose-900 hover:bg-rose-100 transition">
+          전체 데이터 삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg animate-fade-in">
+    저장되었습니다
+  </div>
+
+  <script>
+    // ================= STATE & STORAGE =================
+    const STORAGE_KEY = 'phone_keep_devices_v1';
+    const THEME_KEY = 'phone_keep_theme_v1';
+    let devices = [];
+    let currentFilter = 'all';
+
+    // Date Helpers
+    function toDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(baseStr, days) {
+      const d = new Date(baseStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return toDateStr(d);
+    }
+
+    function addMonthsFirstDay(baseStr, months) {
+      const d = new Date(baseStr + 'T00:00:00');
+      const target = new Date(d.getFullYear(), d.getMonth() + months, 1);
+      return toDateStr(target);
+    }
+
+    function getDaysDiff(targetStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(targetStr + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getProgress(startStr, endStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = new Date(startStr + 'T00:00:00');
+      const end = new Date(endStr + 'T00:00:00');
+      const total = end - start;
+      if (total <= 0) return 100;
+      const elapsed = today - start;
+      const pct = Math.round((elapsed / total) * 100);
+      return Math.max(0, Math.min(100, pct));
+    }
+
+    function formatWon(num) {
+      return Number(num || 0).toLocaleString('ko-KR') + '원';
+    }
+
+    function generateId() {
+      return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // Sample Data relative to current date so D-Days look realistic immediately
+    function createSampleData() {
+      const today = new Date();
+      const dMinus95 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 95));
+      const dMinus180 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 180));
+      const dPlus5 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 5));
+      const dToday = toDateStr(today);
+      const dPlus40 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 40));
+      const dPlus545 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 545));
+      const dPlus630 = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 630));
+
+      return [
+        {
+          id: generateId(),
+          name: '아이폰 16 Pro (메인폰)',
+          carrier: 'SKT',
+          openDate: dMinus180,
+          memo: '공시지원금 현완 / 가족결합 묶음',
+          plan: {
+            currentName: '5GX 프라임',
+            currentFee: 89000,
+            dueDate: dPlus5, // D-5 (Soon)
+            targetName: '베이직',
+            targetFee: 49000,
+            done: false
+          },
+          contract: {
+            type: '공시지원금 24개월',
+            dueDate: dPlus545
+          },
+          addons: [
+            { id: generateId(), name: '우주패스 올', fee: 9900, dueDate: dToday, done: false }, // Actionable
+            { id: generateId(), name: 'V컬러링', fee: 3300, dueDate: dMinus95, done: true }, // Done
+            { id: generateId(), name: '올케어 파손보험', fee: 8500, dueDate: dPlus40, done: false }
+          ]
+        },
+        {
+          id: generateId(),
+          name: '갤럭시 S25 (서브폰)',
+          carrier: 'KT',
+          openDate: dMinus95,
+          memo: '번호이동 / 중립기간 체크',
+          plan: {
+            currentName: '초이스 스페셜',
+            currentFee: 110000,
+            dueDate: dToday, // Actionable
+            targetName: '5G 슬림 14GB',
+            targetFee: 55000,
+            done: false
+          },
+          contract: {
+            type: '번호이동 중립 3개월',
+            dueDate: dPlus5
+          },
+          addons: [
+            { id: generateId(), name: 'KT 필수팩 L1', fee: 9900, dueDate: dPlus40, done: false }
+          ]
+        }
+      ];
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          devices = JSON.parse(saved);
+        } catch (e) {
+          devices = createSampleData();
+        }
+      } else {
+        devices = createSampleData();
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(devices));
+    }
+
+    // ================= THEME =================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    // ================= BADGE HELPERS =================
+    function getStatusBadge(dueDate, isDone) {
+      if (isDone) {
+        return {
+          text: '완료',
+          cls: 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400',
+          bar: 'bg-slate-400 dark:bg-slate-600'
+        };
+      }
+      const diff = getDaysDiff(dueDate);
+      if (diff <= 0) {
+        return {
+          text: diff === 0 ? 'D-Day 가능' : `D+${Math.abs(diff)} 가능`,
+          cls: 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300',
+          bar: 'bg-emerald-500'
+        };
+      }
+      if (diff <= 7) {
+        return {
+          text: `D-${diff} 임박`,
+          cls: 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300',
+          bar: 'bg-amber-500'
+        };
+      }
+      return {
+        text: `D-${diff}`,
+        cls: 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300',
+        bar: 'bg-indigo-500'
+      };
+    }
+
+    function getCarrierBadgeClass(carrier) {
+      switch (carrier) {
+        case 'SKT': return 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+        case 'KT': return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+        case 'LGU+': return 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300';
+        default: return 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300';
+      }
+    }
+
+    // ================= RENDER =================
+    function render() {
+      // Update Today text
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('todayDateText').textContent =
+        `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+      // Calculate Summary
+      let actionCount = 0;
+      let soonCount = 0;
+      let currentTotal = 0;
+      let afterTotal = 0;
+
+      devices.forEach(dev => {
+        // Plan
+        const planDiff = getDaysDiff(dev.plan.dueDate);
+        if (!dev.plan.done) {
+          if (planDiff <= 0) actionCount++;
+          else if (planDiff <= 7) soonCount++;
+          currentTotal += Number(dev.plan.currentFee || 0);
+          afterTotal += Number(dev.plan.targetFee || dev.plan.currentFee || 0);
+        } else {
+          const appliedFee = Number(dev.plan.targetFee || dev.plan.currentFee || 0);
+          currentTotal += appliedFee;
+          afterTotal += appliedFee;
+        }
+
+        // Addons
+        (dev.addons || []).forEach(ad => {
+          const diff = getDaysDiff(ad.dueDate);
+          if (!ad.done) {
+            if (diff <= 0) actionCount++;
+            else if (diff <= 7) soonCount++;
+            currentTotal += Number(ad.fee || 0);
+          }
+        });
+      });
+
+      document.getElementById('summaryActionCount').textContent = `${actionCount}건`;
+      const soonBadge = document.getElementById('summarySoonBadge');
+      if (soonCount > 0) {
+        soonBadge.textContent = `D-7 이내 ${soonCount}건`;
+        soonBadge.classList.remove('hidden');
+      } else {
+        soonBadge.classList.add('hidden');
+      }
+
+      document.getElementById('currentTotalFee').textContent = formatWon(currentTotal);
+      document.getElementById('afterTotalFee').textContent = formatWon(afterTotal);
+      const saving = Math.max(0, currentTotal - afterTotal);
+      document.getElementById('savingTotalFee').textContent = saving > 0 ? `-${formatWon(saving)}` : '0원';
+
+      // Update Filter Tab Styles
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const active = btn.dataset.filter === currentFilter;
+        btn.className = `filter-tab shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition ${
+          active
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700'
+        }`;
+      });
+
+      // Filter Devices
+      const container = document.getElementById('devicesContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = devices.filter(dev => {
+        if (currentFilter === 'all') return true;
+        const planDiff = getDaysDiff(dev.plan.dueDate);
+        const addons = dev.addons || [];
+
+        if (currentFilter === 'actionable') {
+          const planMatch = !dev.plan.done && planDiff <= 0;
+          const addonMatch = addons.some(a => !a.done && getDaysDiff(a.dueDate) <= 0);
+          return planMatch || addonMatch;
+        }
+        if (currentFilter === 'soon') {
+          const planMatch = !dev.plan.done && planDiff > 0 && planDiff <= 7;
+          const addonMatch = addons.some(a => {
+            const d = getDaysDiff(a.dueDate);
+            return !a.done && d > 0 && d <= 7;
+          });
+          return planMatch || addonMatch;
+        }
+        if (currentFilter === 'done') {
+          return dev.plan.done || addons.some(a => a.done);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(dev => {
+        const planBadge = getStatusBadge(dev.plan.dueDate, dev.plan.done);
+        const planPct = dev.plan.done ? 100 : getProgress(dev.openDate, dev.plan.dueDate);
+        const contractBadge = dev.contract?.dueDate ? getStatusBadge(dev.contract.dueDate, false) : null;
+        const addonsHtml = (dev.addons || []).map(ad => {
+          const b = getStatusBadge(ad.dueDate, ad.done);
+          const pct = ad.done ? 100 : getProgress(dev.openDate, ad.dueDate);
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70 transition ${ad.done ? 'opacity-55' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+                  <input type="checkbox" ${ad.done ? 'checked' : ''} onchange="toggleAddonDone('${dev.id}', '${ad.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer" />
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold truncate ${ad.done ? 'line-through text-slate-400' : ''}">${escapeHtml(ad.name)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">월 ${formatWon(ad.fee)} · 가능일 ${ad.dueDate}</p>
+                  </div>
+                </label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.cls}">${b.text}</span>
+                  <button onclick="deleteAddon('${dev.id}', '${ad.id}')" title="부가서비스 삭제" class="p-1 text-slate-400 hover:text-rose-500 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="mt-2 h-1.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full ${b.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 p-4 shadow-sm space-y-3.5">
+            <!-- Device Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getCarrierBadgeClass(dev.carrier)}">${escapeHtml(dev.carrier)}</span>
+                  <h3 class="text-sm font-bold truncate">${escapeHtml(dev.name)}</h3>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  개통일 ${dev.openDate} ${dev.memo ? '· ' + escapeHtml(dev.memo) : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openDeviceModal('${dev.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-indigo-600 transition" title="수정">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="deleteDevice('${dev.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-500 transition" title="삭제">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Plan Maintenance Box -->
+            <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-100/80 dark:border-indigo-900/40 transition ${dev.plan.done ? 'opacity-60' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">요금제</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${planBadge.cls}">${planBadge.text}</span>
+                  </div>
+                  <p class="text-xs font-bold mt-1 ${dev.plan.done ? 'line-through text-slate-400' : ''}">
+                    ${escapeHtml(dev.plan.currentName || '요금제 미지정')} (${formatWon(dev.plan.currentFee)})
+                  </p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    목표: ${escapeHtml(dev.plan.targetName || '-')} (${formatWon(dev.plan.targetFee)}) · 가능일 ${dev.plan.dueDate}
+                  </p>
+                </div>
+                <button onclick="togglePlanDone('${dev.id}')" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl border transition ${
+                  dev.plan.done
+                    ? 'bg-slate-200 dark:bg-slate-700 border-transparent text-slate-600 dark:text-slate-300'
+                    : 'bg-white dark:bg-slate-800 border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white'
+                }">
+                  ${dev.plan.done ? '변경취소' : '변경완료'}
+                </button>
+              </div>
+              <div class="mt-2.5 flex items-center gap-2">
+                <div class="flex-1 h-2 bg-indigo-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full ${planBadge.bar} rounded-full transition-all duration-300" style="width: ${planPct}%"></div>
+                </div>
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 w-8 text-right">${planPct}%</span>
+              </div>
+            </div>
+
+            <!-- Addons Section -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-0.5">
+                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">부가서비스 (${(dev.addons || []).length})</p>
+                <button onclick="openAddonModal('${dev.id}')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ 추가</button>
+              </div>
+              ${addonsHtml || '<p class="text-[11px] text-slate-400 px-1 py-1">등록된 부가서비스가 없습니다.</p>'}
+            </div>
+
+            <!-- Contract Footer -->
+            ${dev.contract?.dueDate ? `
+              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(dev.contract.type)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-400">~${dev.contract.dueDate}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${contractBadge.cls}">${contractBadge.text}</span>
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ================= ACTIONS =================
+    function setFilter(filter) {
+      currentFilter = filter;
+      render();
+    }
+
+    function togglePlanDone(devId) {
+      const dev = devices.find(d => d.id === devId);
+      if (!dev) return;
+      dev.plan.done = !dev.plan.done;
+      saveData();
+      render();
+      showToast(dev.plan.done ? '요금제 변경 완료 처리되었습니다' : '변경 대기로 되돌렸습니다');
+    }
+
+    function toggleAddonDone(devId, addonId) {
+      const dev = devices.find(d => d.id === devId);
+      if (!dev) return;
+      const ad = dev.addons.find(a => a.id === addonId);
+      if (!ad) return;
+      ad.done = !ad.done;
+      saveData();
+      render();
+      showToast(ad.done ? '부가서비스 해지 완료!' : '해지 대기로 되돌렸습니다');
+    }
+
+    function deleteAddon(devId, addonId) {
+      const dev = devices.find(d => d.id === devId);
+      if (!dev) return;
+      dev.addons = dev.addons.filter(a => a.id !== addonId);
+      saveData();
+      render();
+      showToast('부가서비스가 삭제되었습니다');
+    }
+
+    function deleteDevice(devId) {
+      devices = devices.filter(d => d.id !== devId);
+      saveData();
+      render();
+      showToast('회선이 삭제되었습니다');
+    }
+
+    // ================= MODALS =================
+    function openDeviceModal(editId = null) {
+      const form = document.getElementById('deviceForm');
+      form.reset();
+      document.getElementById('editDeviceId').value = editId || '';
+      document.getElementById('deviceModalTitle').textContent = editId ? '회선 정보 수정' : '새 회선 등록';
+
+      if (editId) {
+        const dev = devices.find(d => d.id === editId);
+        if (dev) {
+          document.getElementById('devName').value = dev.name;
+          document.getElementById('devCarrier').value = dev.carrier;
+          document.getElementById('devOpenDate').value = dev.openDate;
+          document.getElementById('devMemo').value = dev.memo || '';
+          document.getElementById('planCurrentName').value = dev.plan.currentName || '';
+          document.getElementById('planCurrentFee').value = dev.plan.currentFee || '';
+          document.getElementById('planDueDate').value = dev.plan.dueDate || '';
+          document.getElementById('planTargetName').value = dev.plan.targetName || '';
+          document.getElementById('planTargetFee').value = dev.plan.targetFee || '';
+          document.getElementById('contractType').value = dev.contract?.type || '공시지원금 24개월';
+          document.getElementById('contractDueDate').value = dev.contract?.dueDate || '';
+        }
+      } else {
+        const todayStr = toDateStr(new Date());
+        document.getElementById('devOpenDate').value = todayStr;
+        document.getElementById('planDueDate').value = addDays(todayStr, 185);
+        document.getElementById('contractDueDate').value = addDays(todayStr, 730);
+      }
+      document.getElementById('deviceModal').classList.remove('hidden');
+    }
+
+    function saveDevice(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editDeviceId').value;
+      const openDate = document.getElementById('devOpenDate').value;
+
+      const payload = {
+        name: document.getElementById('devName').value.trim(),
+        carrier: document.getElementById('devCarrier').value,
+        openDate,
+        memo: document.getElementById('devMemo').value.trim(),
+        plan: {
+          currentName: document.getElementById('planCurrentName').value.trim() || '기본 요금제',
+          currentFee: Number(document.getElementById('planCurrentFee').value || 0),
+          dueDate: document.getElementById('planDueDate').value,
+          targetName: document.getElementById('planTargetName').value.trim() || '-',
+          targetFee: Number(document.getElementById('planTargetFee').value || 0),
+          done: false
+        },
+        contract: {
+          type: document.getElementById('contractType').value,
+          dueDate: document.getElementById('contractDueDate').value
+        }
+      };
+
+      if (editId) {
+        const idx = devices.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          payload.id = editId;
+          payload.plan.done = devices[idx].plan.done;
+          payload.addons = devices[idx].addons || [];
+          devices[idx] = payload;
+        }
+      } else {
+        payload.id = generateId();
+        payload.addons = [];
+        devices.unshift(payload);
+      }
+
+      saveData();
+      closeModal('deviceModal');
+      render();
+      showToast(editId ? '회선 정보가 수정되었습니다' : '새 회선이 추가되었습니다');
+    }
+
+    function applyQuickDateToPlan(days) {
+      const base = document.getElementById('devOpenDate').value || toDateStr(new Date());
+      document.getElementById('planDueDate').value = addDays(base, days);
+    }
+
+    function applyQuickMPlusToPlan(months) {
+      const base = document.getElementById('devOpenDate').value || toDateStr(new Date());
+      document.getElementById('planDueDate').value = addMonthsFirstDay(base, months);
+    }
+
+    function recalcPlanDateFromDays() {
+      // Optional hook when open date changes
+    }
+
+    function openAddonModal(devId) {
+      document.getElementById('addonForm').reset();
+      document.getElementById('addonDeviceId').value = devId;
+      const dev = devices.find(d => d.id === devId);
+      const base = dev ? dev.openDate : toDateStr(new Date());
+      document.getElementById('addonDueDate').value = addDays(base, 93);
+      document.getElementById('addonModal').classList.remove('hidden');
+    }
+
+    function applyQuickDateToAddon(days) {
+      const devId = document.getElementById('addonDeviceId').value;
+      const dev = devices.find(d => d.id === devId);
+      const base = dev ? dev.openDate : toDateStr(new Date());
+      document.getElementById('addonDueDate').value = addDays(base, days);
+    }
+
+    function applyQuickMPlusToAddon(months) {
+      const devId = document.getElementById('addonDeviceId').value;
+      const dev = devices.find(d => d.id === devId);
+      const base = dev ? dev.openDate : toDateStr(new Date());
+      document.getElementById('addonDueDate').value = addMonthsFirstDay(base, months);
+    }
+
+    function saveAddon(e) {
+      e.preventDefault();
+      const devId = document.getElementById('addonDeviceId').value;
+      const dev = devices.find(d => d.id === devId);
+      if (!dev) return;
+
+      dev.addons.push({
+        id: generateId(),
+        name: document.getElementById('addonName').value.trim(),
+        fee: Number(document.getElementById('addonFee').value || 0),
+        dueDate: document.getElementById('addonDueDate').value,
+        done: false
+      });
+
+      saveData();
+      closeModal('addonModal');
+      render();
+      showToast('부가서비스가 추가되었습니다');
+    }
+
+    function openCalcModal() {
+      document.getElementById('calcBaseDate').value = toDateStr(new Date());
+      updateCalculator();
+      document.getElementById('calcModal').classList.remove('hidden');
+    }
+
+    function updateCalculator() {
+      const base = document.getElementById('calcBaseDate').value;
+      if (!base) return;
+      const items = [
+        { label: '+93일 (약 3개월)', date: addDays(base, 93) },
+        { label: '+125일 (약 4개월)', date: addDays(base, 125) },
+        { label: '+185일 (약 6개월)', date: addDays(base, 185) },
+        { label: 'M+1 (익월 1일)', date: addMonthsFirstDay(base, 1) },
+        { label: 'M+3 (익익익월 1일)', date: addMonthsFirstDay(base, 3) },
+        { label: 'M+6 (6개월차 1일)', date: addMonthsFirstDay(base, 6) },
+      ];
+      document.getElementById('calcResults').innerHTML = items.map(item => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${item.label}</span>
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${item.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function resetToSampleData() {
+      devices = createSampleData();
+      saveData();
+      closeModal('settingsModal');
+      render();
+      showToast('샘플 데이터로 초기화되었습니다');
+    }
+
+    function clearAllData() {
+      devices = [];
+      saveData();
+      closeModal('settingsModal');
+      render();
+      showToast('모든 데이터가 삭제되었습니다');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    // ================= INIT =================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadData();
+      render();
+    });
+  </script>
+</body>
+</html>
